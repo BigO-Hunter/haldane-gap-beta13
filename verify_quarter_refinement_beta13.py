@@ -34,7 +34,9 @@ def exp_upper(x):
     return value
 
 ROOT = Path(__file__).resolve().parent
-TARGET = Q(1542,10000)
+# Certified regime per CORRECTION.md (2026-11-05): recurrence-only residuals,
+# no manual overrides. The retracted 1542/10000 configuration is in git history.
+TARGET = Q(6743,100000)
 BETA = Q(13)
 
 
@@ -150,12 +152,9 @@ def main():
         return {'m':m,'t':t,'n':n,'beta':BETA*t,'D':D,'I':Icap,'J':Jcap,
                 'v':v,'i':i,'j':j,'r':r,'q':q}
 
-    initial = seed(28,Q(2),44)
-    for key, dec in (('i','0.007786203129739629'), ('j','0.008771727649678852'),
-                     ('r','0.032746886077943314'), ('q','0.007124329230315807')):
-        initial[key] = Q(dec).limit_denominator(10**9)
-    # beta=13 scope: main statement L>=24 only; short ladder needs V-uppers
-    # that resist certification, and additional_bounds are not part of TARGET.
+    initial = seed(26,Q(2),42)
+    # beta=13 scope: the main statement covers every integer L >= claim_start;
+    # the short ladder needs V-uppers that resist certification below it.
     short_seeds = {m:seed(m,Q(2),60) for m in (20,22,24,26,28,30,32)}
     def build_ladder(seed_spec):
         rows, levels = [], []
@@ -341,10 +340,7 @@ def main():
             return list(map(serialize,x))
         return x
     result={'source_commit':'adc7f1241b42e322a6451854ab7e4b4c146bf78a',
-            'statement':'beta=13 port (MultiAgency): conditional on the cited premises, unique ground state and gamma_L > 303/2000 for every integer L >= 63, J=1 (covers the race domain of even L >= 2304)',
-            'additional_bounds':[{'gap':'.063','minimum_length':18},{'gap':'.119','minimum_length':20},
-                                 {'gap':'.145','minimum_length':22}],
-            'isolated_short_bound':'gamma_18 > .088, unique ground state',
+            'statement':f'beta=13 port (MultiAgency): conditional on the cited premises, unique ground state and gamma_L > {TARGET} for every integer L >= {claim_start}, J=1',
             'quarter_trace_enclosures':quarter,'moment_intervals':moments,'filters':filter_records,'polynomial_certificates':polynomial_records,
             'supports':supports,
             'seed':initial,'short_seeds':list(short_seeds.values()),'rows':rows,'levels':levels,
@@ -356,7 +352,7 @@ def main():
             'checks':checks,'success':True}
     (ROOT/'independent_results/quarter_refinement_beta13.json').write_text(json.dumps(serialize(result),indent=2)+'\n')
     print(f'PASS: {len(checks)} exact checks; {len(intervals)} finite intervals; tail starts at {tail_start}.')
-    print('gamma_L > 0.1515 for every integer L >= 24; unique ground state; conditional on cited premises.')
+    print(f'gamma_L > {TARGET} for every integer L >= {claim_start}; unique ground state; conditional on cited premises.')
     print('Finite intervals:',[(x['first'],x['last'],x['level']) for x in intervals])
     print('Short main lengths:',sorted(x['L'] for x in short if x['target']==TARGET))
 
