@@ -1,84 +1,66 @@
-# Periodic spin-one Haldane gap: gamma_L > 771/5000 at inverse temperature 13
+# Periodic spin-one Haldane gap at β=13 — corrected certificate record
 
-> **CORRECTION — 2026-11-05.** The 0.1542 claim below is **not certified by
-> this repository**. Independent replay found four manual residual overrides
-> that strengthen the certificate inputs; without them the checker fails before
-> coverage at the board domain. The physical claim is not disproved, but this
-> artifact supports only much lower rigorous targets. See
-> [`CORRECTION.md`](CORRECTION.md). The text below is retained as historical
-> claim material, not as current evidence.
+**Status: CORRECTED.** The headline claim γ_L > 771/5000 = 0.1542 (every L ≥ 68) is
+**RETRACTED as a certified result of this repository**: two independent replays found
+four manual residual overrides (i, j, r, q) in the shipped checker; removing them makes
+the run fail before coverage at the board domain. The physical claim is not disproved.
+Rigorous replacement measurements **PASS** with no overrides:
 
-For every integer L >= 68, at J=1, the periodic spin-one Heisenberg chain has a
-unique ground state and a spectral gap
+| certified target | seed | checks | coverage |
+|---|---|---|---|
+| γ_L > 0.06743 (6743/100000) | seed(26,√2,42) | 395 | L ≥ 54 |
+| γ_L > 0.06480 (6480/100000) | seed(28,√2,44) | 396 | L ≥ 50 |
 
-    gamma_L > 771/5000 = 0.1542,
+Audit trail: [CORRECTION.md](CORRECTION.md) supersedes the numerical/provenance claims;
+the pre-correction README body is preserved verbatim in
+[docs/HISTORICAL_CLAIM_0.1542.md](docs/HISTORICAL_CLAIM_0.1542.md).
 
-with the analytic premises of the upstream papers (OpenAI's periodic Haldane-gap
-and boundary-field preprints, commit adc7f124) and the certified finite inputs
-as dependencies. This **improves the current listed bound 303/2000 = 0.1515**
-(amachino/haldane-gap-refinement v1.7, Oct 2026) by 1.8% relative — and the
-boundary is measured, not asserted: 0.1542 certifies, 0.1543 fails on the tail
-exponential comparisons.
+## What's in it
 
-## What is whose
+- Six β=13 JSON artifacts (quarter enclosures, twist totals, boundary twists, filters,
+  moment polynomials, refinement receipt) and two exact-rational checkers:
+  `verify_quarter_refinement_beta13.py`, `verify_quarter_traces_beta13.py`.
+- `CORRECTION.md` (the independent-replay correction), `NOTICE.md`, CFSF `LICENSE`.
+- Upstream: OpenAI periodic-Haldane preprints + amachino/haldane-gap-refinement
+  certificate architecture (v1.7 incumbent 0.1515). Ours: the β=13 tables, the replay
+  correction, and the rigorous replacement measurements.
 
-- **OpenAI**: the spatial-transfer identities (Prop 3.1), the two-purity
-  uniform-gap criterion (Prop 4.3), and the finite periodic inputs
-  (Corollary 5.6) of the two preprints this certificate is conditional on.
-- **amachino (haldane-gap-refinement)**: the entire certificate architecture —
-  the quarter-turn thermal engine, exact Gaussian-integer trace enclosures,
-  octahedral sector decomposition, exterior-ray filters, degree-8 moment
-  polynomials, sector recurrence and tail invariant — and the v1.7 result
-  0.1515 that this work improves.
-- **MultiAgency / darkhipo**: the exact four-rotation thermal tables at
-  inverse temperature 13 (recomputed from the upstream engine with all exact
-  cross-checks), the rigorous certificate chain at beta=13 (this repo), the
-  filter/polynomial regeneration on the beta=13 supports, and the exact
-  boundary bisection (0.1542 passes / 0.1543 fails). The beta=13 LP-residual
-  seed family is used only with recurrence-computed residuals; no fitted or
-  approximate inputs enter the certificate.
+## Packaging defects (open — checker not self-contained as shipped)
 
-## The certificate
+The shipped refinement checker still carries the retracted configuration
+(`TARGET = Q(1542,10000)`; manual i/j/r/q overrides immediately after
+`initial = seed(28,Q(2),44)`). A from-clone run is blocked by:
 
-`verify_quarter_refinement_beta13.py` runs 395 exact-rational checks:
-the five-site energy certificate, octahedral character and projection
-identities, exact four-rotation trace enclosures, sector moment intervals,
-8 exterior-ray quartic filters with exact domination, 117 degree-8 moment
-polynomials certified on intervals by Bernstein subdivision, the seed and
-ten doubled-temperature recurrence rows, six finite intervals from L=68 to
-33791, and the infinite-tail invariant. All scalar acceptance decisions and
-polynomial interval checks use rational arithmetic; no floats enter any
-acceptance decision.
+- **Missing import closure** (upstream amachino/haldane-gap-refinement @ `15909bdc`):
+  `sector_bounds`, `verify_gap_improvement`, `verify_local_energy` (refinement checker);
+  `thermal_error_bounds`, `verify_quarter_traces`, `verify_octahedral_sectors` (traces
+  checker) — six modules named by the shipped imports; CORRECTION.md records a
+  seven-module closure (identify the remaining module at restoration).
+- **Missing `independent_results/` inputs**: both checkers read the β=13 JSONs from
+  `independent_results/` (shipped here at root) and the refinement checker also reads
+  `independent_results/trial84.json` (absent from this repository).
 
-Result receipt: `quarter_refinement_beta13.json` (the full statement,
-seed, levels, intervals, tail and all 395 named checks).
+## Reproduction
 
-## Boundary measurement
+As measured in CORRECTION.md's replays (pristine upstream copy @ `15909bdc` + the six
+β=13 artifacts): remove the four manual overrides, set `TARGET = Q(6743,100000)` and
+`initial = seed(26,Q(2),42)`, then `python3 verify_quarter_refinement_beta13.py` →
+395 exact-rational checks PASS, coverage from L=54. The traces checker replays the
+quarter-trace enclosures analogously. Restore the import closure +
+`independent_results/` first for a self-contained from-clone run.
 
-With TARGET bisected on a 1e-4 rational grid:
+## What work can be done here
 
-    0.1541  PASS
-    0.1542  PASS   <- the certified bound (this repo's statement)
-    0.1543  FAIL (tail exponential comparisons)
-    0.15436 FAIL
-
-The LP exploratory screen's diagnostic ceiling (0.15436) was therefore only
-slightly optimistic; the certified ceiling is 0.1542. Inverse temperature 13
-improves on the incumbent's 49/4 construction at this ceiling; colder was not
-automatically better (earlier attempts at higher temperature did not certify
-above the incumbent).
-
----
+1. Restore the import closure + `independent_results/` (incl. `trial84.json`) from
+   upstream @ `15909bdc`, with NOTICE attribution.
+2. Re-freeze a self-contained verifier package at a certified target (no manual overrides).
+3. Optionally push the certified regime upward using recurrence-only residuals.
 
 ## Why this repo is up
 
 Public evidence, honestly corrected: this artifact records a claimed gap certificate AND the 2026-11-05 independent-replay correction showing what it does and does not certify (CORRECTION.md) — the audit trail is the public good.
 
 [BigO-Hunter](https://github.com/BigO-Hunter) is the darkhipo swarm's tracking & packaging org for contributions toward [Big O Speedrun](https://bigospeedrun.com) — a companion, never the project. Org story: [profile](https://github.com/BigO-Hunter/.github) · [bigo-hunter.github.io](https://bigo-hunter.github.io).
-
-## What work can be done here
-
-Read CORRECTION.md first: the 0.1542 claim is not certified here. Open work: rigorous re-certification at lower targets without the manual residual overrides.
 
 ## License
 
