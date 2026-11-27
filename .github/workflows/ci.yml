@@ -1,0 +1,28 @@
+name: Certificate replay
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: Replay the beta=13 exact-rational certificates
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the certificate record
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Frozen checker configuration (TARGET = 6743/100000, seed(26, sqrt 2, 42),
+      # recurrence-only residuals) lives in the scripts themselves; the vendored
+      # upstream closure is exercised through their imports. Stdlib-only Python.
+      - name: Quarter-trace enclosures (all four rotations)
+        run: python3 verify_quarter_traces_beta13.py
+      - name: Quarter-refinement ladder (395 exact checks, coverage from L=54)
+        run: python3 verify_quarter_refinement_beta13.py
+      - name: Regenerated receipts match the committed record
+        run: |
+          git show HEAD:independent_results/beta13_quarter_enclosures.json > /tmp/committed_enclosures.json
+          git show HEAD:independent_results/quarter_refinement_beta13.json > /tmp/committed_refinement.json
+          diff --strip-trailing-cr /tmp/committed_enclosures.json independent_results/beta13_quarter_enclosures.json
+          diff --strip-trailing-cr /tmp/committed_refinement.json independent_results/quarter_refinement_beta13.json
