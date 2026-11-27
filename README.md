@@ -7,6 +7,8 @@
 | γ_L > 0.06743 (6743/100000) | seed(26,√2,42) | 395 | L ≥ 54 |
 | γ_L > 0.06480 (6480/100000) | seed(28,√2,44) | 396 | L ≥ 50 |
 
+> Board (Nov 26 2026): this repo certifies γ_L > 0.06743 (L ≥ 54, exact-rational replay); the open race is currently led by amachino's claimed γ_L > 0.1515 (Oct 7) — see [bigospeedrun.com](https://bigospeedrun.com).
+
 ## What's in it
 
 - Six β=13 JSON artifacts in `independent_results/` (quarter enclosures, twist totals,
